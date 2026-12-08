@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Open Hospital (www.open-hospital.org)
  * Copyright © 2006-2025 Informatici Senza Frontiere (info@informaticisenzafrontiere.org)
  *
@@ -73,53 +73,150 @@ public class TherapyManager {
 	 * @return the {@link Therapy}
 	 * @throws OHServiceException
 	 */
-	public Therapy createTherapy(TherapyRow th) throws OHServiceException {
-		return createTherapy(th.getTherapyID(), th.getPatient().getCode(), th.getMedical(), th.getQty(), th.getStartDate(), th.getEndDate(),
-			th.getFreqInPeriod(), th.getFreqInDay(), th.getNote(), th.isNotify(), th.isSms());
-	}
+  public static class TherapyCreationParams {
+          private final int therapyID;
+          private final int patID;
+          private final Integer medId;
+          private final Double qty;
+          private final LocalDateTime startDate;
+          private final LocalDateTime endDate;
+          private final int freqInPeriod;
+          private final int freqInDay;
+          private final String note;
+          private final boolean notify;
+          private final boolean sms;
 
-	/**
-	 * Creates a {@link Therapy} from its parameters, fetching the {@link Medical} and building the array of Dates ({@link LocalDateTime})
-	 *
-	 * @param therapyID
-	 * @param patID
-	 * @param medId
-	 * @param qty
-	 * @param startDate
-	 * @param endDate
-	 * @param freqInPeriod
-	 * @param freqInDay
-	 * @param note
-	 * @param notify
-	 * @param sms
-	 * @return the {@link Therapy}
-	 */
-	private Therapy createTherapy(int therapyID, int patID, Integer medId, Double qty,
-		LocalDateTime startDate, LocalDateTime endDate, int freqInPeriod,
-		int freqInDay, String note, boolean notify, boolean sms) throws OHServiceException {
+          private TherapyCreationParams(Builder builder) {
+                  this.therapyID = builder.therapyID;
+                  this.patID = builder.patID;
+                  this.medId = builder.medId;
+                  this.qty = builder.qty;
+                  this.startDate = builder.startDate;
+                  this.endDate = builder.endDate;
+                  this.freqInPeriod = builder.freqInPeriod;
+                  this.freqInDay = builder.freqInDay;
+                  this.note = builder.note;
+                  this.notify = builder.notify;
+                  this.sms = builder.sms;
+          }
 
-		List<LocalDateTime> datesArray = new ArrayList<>();
+          public static Builder builder() {
+                  return new Builder();
+          }
 
-		LocalDateTime stepDate = TimeTools.truncateToSeconds(startDate);
-		datesArray.add(stepDate);
+          public static class Builder {
+                  private int therapyID;
+                  private int patID;
+                  private Integer medId;
+                  private Double qty;
+                  private LocalDateTime startDate;
+                  private LocalDateTime endDate;
+                  private int freqInPeriod;
+                  private int freqInDay;
+                  private String note;
+                  private boolean notify;
+                  private boolean sms;
 
-		endDate = TimeTools.truncateToSeconds(endDate);
+                  public Builder therapyID(int therapyID) {
+                          this.therapyID = therapyID;
+                          return this;
+                  }
 
-		while (stepDate.isBefore(endDate)) {
-			LocalDateTime newDate = stepDate.plusDays(freqInPeriod);
-			datesArray.add(newDate);
-			stepDate = newDate;
-		}
+                  public Builder patID(int patID) {
+                          this.patID = patID;
+                          return this;
+                  }
 
-		LocalDateTime[] dates = new LocalDateTime[datesArray.size()];
+                  public Builder medId(Integer medId) {
+                          this.medId = medId;
+                          return this;
+                  }
 
-		for (int i = 0; i < datesArray.size(); i++) {
-			dates[i] = datesArray.get(i);
-		}
+                  public Builder qty(Double qty) {
+                          this.qty = qty;
+                          return this;
+                  }
 
-		Medical med = medManager.getMedical(medId);
-		return new Therapy(therapyID, patID, dates, med, qty, "", freqInDay, note, notify, sms);
-	}
+                  public Builder startDate(LocalDateTime startDate) {
+                          this.startDate = startDate;
+                          return this;
+                  }
+
+                  public Builder endDate(LocalDateTime endDate) {
+                          this.endDate = endDate;
+                          return this;
+                  }
+
+                  public Builder freqInPeriod(int freqInPeriod) {
+                          this.freqInPeriod = freqInPeriod;
+                          return this;
+                  }
+
+                  public Builder freqInDay(int freqInDay) {
+                          this.freqInDay = freqInDay;
+                          return this;
+                  }
+
+                  public Builder note(String note) {
+                          this.note = note;
+                          return this;
+                  }
+
+                  public Builder notify(boolean notify) {
+                          this.notify = notify;
+                          return this;
+                  }
+
+                  public Builder sms(boolean sms) {
+                          this.sms = sms;
+                          return this;
+                  }
+
+                  public TherapyCreationParams build() {
+                          return new TherapyCreationParams(this);
+                  }
+          }
+  }
+
+  public Therapy createTherapy(TherapyRow th) throws OHServiceException {
+          TherapyCreationParams params = TherapyCreationParams.builder()
+                  .therapyID(th.getTherapyID())
+                  .patID(th.getPatient().getCode())
+                  .medId(th.getMedical())
+                  .qty(th.getQty())
+                  .startDate(th.getStartDate())
+                  .endDate(th.getEndDate())
+                  .freqInPeriod(th.getFreqInPeriod())
+                  .freqInDay(th.getFreqInDay())
+                  .note(th.getNote())
+                  .notify(th.isNotify())
+                  .sms(th.isSms())
+                  .build();
+          return createTherapy(params);
+  }
+
+  private Therapy createTherapy(TherapyCreationParams params) throws OHServiceException {
+          LocalDateTime[] dates = buildTherapyDates(params.startDate, params.endDate, params.freqInPeriod);
+          Medical med = medManager.getMedical(params.medId);
+          return new Therapy(params.therapyID, params.patID, dates, med, params.qty, "",
+                  params.freqInDay, params.note, params.notify, params.sms);
+  }
+
+  private LocalDateTime[] buildTherapyDates(LocalDateTime startDate, LocalDateTime endDate, int freqInPeriod) {
+          List<LocalDateTime> datesArray = new ArrayList<>();
+
+          LocalDateTime stepDate = TimeTools.truncateToSeconds(startDate);
+          datesArray.add(stepDate);
+
+          LocalDateTime truncatedEndDate = TimeTools.truncateToSeconds(endDate);
+          while (stepDate.isBefore(truncatedEndDate)) {
+                  LocalDateTime newDate = stepDate.plusDays(freqInPeriod);
+                  datesArray.add(newDate);
+                  stepDate = newDate;
+          }
+
+          return datesArray.toArray(new LocalDateTime[0]);
+  }
 
 	/**
 	 * Returns a list of {@link Therapy}s from a list of {@link TherapyRow}s (DB records)

@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Open Hospital (www.open-hospital.org)
  * Copyright © 2006-2025 Informatici Senza Frontiere (info@informaticisenzafrontiere.org)
  *
@@ -224,63 +224,237 @@ public class Patient extends SoftDeletableAuditable<String> {
 		this.profession = "";
 	}
 
-	public Patient(String firstName, String secondName, LocalDate birthDate, int age, String agetype, char sex,
-			String address, String city, String nextKin, String telephone,
-			String motherName, char mother, String fatherName, char father,
-			String bloodType, char economicStatus, char parentTogether, String personalCode,
-			String maritalStatus, String profession) { //Changed EduLev with bloodType
-		this.firstName = firstName;
-		this.secondName = secondName;
-		this.name = this.firstName + ' ' + this.secondName;
-		this.birthDate = birthDate;
-		this.age = age;
-		this.agetype = agetype;
-		this.sex = sex;
-		this.address = address;
-		this.city = city;
-		this.nextKin = nextKin;
-		this.telephone = telephone;
-		this.motherName = motherName;
-		this.mother = mother;
-		this.fatherName = fatherName;
-		this.father = father;
-		this.hasInsurance = economicStatus;
-		this.bloodType = bloodType;
-		this.parentTogether = parentTogether;
-		this.taxCode = personalCode;
-		this.maritalStatus = maritalStatus;
-		this.profession = profession;
-	}
+  public static class PatientCreationParams {
+          private Integer code;
+          private String firstName;
+          private String secondName;
+          private String name;
+          private LocalDate birthDate;
+          private int age;
+          private String agetype;
+          private char sex;
+          private String address;
+          private String city;
+          private String nextKin;
+          private String telephone;
+          private String note;
+          private String motherName;
+          private char mother;
+          private String fatherName;
+          private char father;
+          private String bloodType;
+          private char economicStatus;
+          private char parentTogether;
+          private String taxCode;
+          private String maritalStatus;
+          private String profession;
 
-	public Patient(int code, String firstName, String secondName, String name, LocalDate birthDate, int age, String agetype, char sex,
-			String address, String city, String nextKin, String telephone, String note,
-			String motherName, char mother, String fatherName, char father,
-			String bloodType, char economicStatus, char parentTogether, String taxCode,
-			String maritalStatus, String profession) { //Changed EduLev with bloodType
-		this.code = code;
-		this.firstName = firstName;
-		this.secondName = secondName;
-		this.name = name;
-		this.birthDate = birthDate;
-		this.age = age;
-		this.agetype = agetype;
-		this.sex = sex;
-		this.address = address;
-		this.city = city;
-		this.nextKin = nextKin;
-		this.telephone = telephone;
-		this.note = note;
-		this.motherName = motherName;
-		this.mother = mother;
-		this.fatherName = fatherName;
-		this.father = father;
-		this.hasInsurance = economicStatus;
-		this.bloodType = bloodType;
-		this.parentTogether = parentTogether;
-		this.taxCode = taxCode;
-		this.maritalStatus = maritalStatus;
-		this.profession = profession;
-	}
+          public PatientCreationParams code(Integer code) {
+                  this.code = code;
+                  return this;
+          }
+
+          public PatientCreationParams firstName(String firstName) {
+                  this.firstName = firstName;
+                  return this;
+          }
+
+          public PatientCreationParams secondName(String secondName) {
+                  this.secondName = secondName;
+                  return this;
+          }
+
+          public PatientCreationParams name(String name) {
+                  this.name = name;
+                  return this;
+          }
+
+          public PatientCreationParams birthDate(LocalDate birthDate) {
+                  this.birthDate = birthDate;
+                  return this;
+          }
+
+          public PatientCreationParams age(int age) {
+                  this.age = age;
+                  return this;
+          }
+
+          public PatientCreationParams agetype(String agetype) {
+                  this.agetype = agetype;
+                  return this;
+          }
+
+          public PatientCreationParams sex(char sex) {
+                  this.sex = sex;
+                  return this;
+          }
+
+          public PatientCreationParams address(String address) {
+                  this.address = address;
+                  return this;
+          }
+
+          public PatientCreationParams city(String city) {
+                  this.city = city;
+                  return this;
+          }
+
+          public PatientCreationParams nextKin(String nextKin) {
+                  this.nextKin = nextKin;
+                  return this;
+          }
+
+          public PatientCreationParams telephone(String telephone) {
+                  this.telephone = telephone;
+                  return this;
+          }
+
+          public PatientCreationParams note(String note) {
+                  this.note = note;
+                  return this;
+          }
+
+          public PatientCreationParams motherName(String motherName) {
+                  this.motherName = motherName;
+                  return this;
+          }
+
+          public PatientCreationParams mother(char mother) {
+                  this.mother = mother;
+                  return this;
+          }
+
+          public PatientCreationParams fatherName(String fatherName) {
+                  this.fatherName = fatherName;
+                  return this;
+          }
+
+          public PatientCreationParams father(char father) {
+                  this.father = father;
+                  return this;
+          }
+
+          public PatientCreationParams bloodType(String bloodType) {
+                  this.bloodType = bloodType;
+                  return this;
+          }
+
+          public PatientCreationParams economicStatus(char economicStatus) {
+                  this.economicStatus = economicStatus;
+                  return this;
+          }
+
+          public PatientCreationParams parentTogether(char parentTogether) {
+                  this.parentTogether = parentTogether;
+                  return this;
+          }
+
+          public PatientCreationParams taxCode(String taxCode) {
+                  this.taxCode = taxCode;
+                  return this;
+          }
+
+          public PatientCreationParams maritalStatus(String maritalStatus) {
+                  this.maritalStatus = maritalStatus;
+                  return this;
+          }
+
+          public PatientCreationParams profession(String profession) {
+                  this.profession = profession;
+                  return this;
+          }
+
+          public Patient build() {
+                  return new Patient(this);
+          }
+  }
+
+  public Patient(PatientCreationParams params) {
+          if (params.code != null) {
+                  this.code = params.code;
+          }
+          this.firstName = params.firstName;
+          this.secondName = params.secondName;
+          this.name = (params.name != null) ? params.name : (this.firstName + ' ' + this.secondName);
+          this.birthDate = params.birthDate;
+          this.age = params.age;
+          this.agetype = params.agetype;
+          this.sex = params.sex;
+          this.address = params.address;
+          this.city = params.city;
+          this.nextKin = params.nextKin;
+          this.telephone = params.telephone;
+          this.note = params.note;
+          this.motherName = params.motherName;
+          this.mother = params.mother;
+          this.fatherName = params.fatherName;
+          this.father = params.father;
+          this.hasInsurance = params.economicStatus;
+          this.bloodType = params.bloodType;
+          this.parentTogether = params.parentTogether;
+          this.taxCode = params.taxCode;
+          this.maritalStatus = params.maritalStatus;
+          this.profession = params.profession;
+  }
+
+  public Patient(String firstName, String secondName, LocalDate birthDate, int age, String agetype, char sex,
+                  String address, String city, String nextKin, String telephone,
+                  String motherName, char mother, String fatherName, char father,
+                  String bloodType, char economicStatus, char parentTogether, String personalCode,
+                  String maritalStatus, String profession) { //Changed EduLev with bloodType
+          this(new PatientCreationParams()
+                  .firstName(firstName)
+                  .secondName(secondName)
+                  .birthDate(birthDate)
+                  .age(age)
+                  .agetype(agetype)
+                  .sex(sex)
+                  .address(address)
+                  .city(city)
+                  .nextKin(nextKin)
+                  .telephone(telephone)
+                  .motherName(motherName)
+                  .mother(mother)
+                  .fatherName(fatherName)
+                  .father(father)
+                  .bloodType(bloodType)
+                  .economicStatus(economicStatus)
+                  .parentTogether(parentTogether)
+                  .taxCode(personalCode)
+                  .maritalStatus(maritalStatus)
+                  .profession(profession));
+  }
+
+  public Patient(int code, String firstName, String secondName, String name, LocalDate birthDate, int age, String agetype, char sex,
+                  String address, String city, String nextKin, String telephone, String note,
+                  String motherName, char mother, String fatherName, char father,
+                  String bloodType, char economicStatus, char parentTogether, String taxCode,
+                  String maritalStatus, String profession) { //Changed EduLev with bloodType
+          this(new PatientCreationParams()
+                  .code(code)
+                  .firstName(firstName)
+                  .secondName(secondName)
+                  .name(name)
+                  .birthDate(birthDate)
+                  .age(age)
+                  .agetype(agetype)
+                  .sex(sex)
+                  .address(address)
+                  .city(city)
+                  .nextKin(nextKin)
+                  .telephone(telephone)
+                  .note(note)
+                  .motherName(motherName)
+                  .mother(mother)
+                  .fatherName(fatherName)
+                  .father(father)
+                  .bloodType(bloodType)
+                  .economicStatus(economicStatus)
+                  .parentTogether(parentTogether)
+                  .taxCode(taxCode)
+                  .maritalStatus(maritalStatus)
+                  .profession(profession));
+  }
 
 	public PatientConsensus getPatientConsensus() {
 		return patientConsensus;

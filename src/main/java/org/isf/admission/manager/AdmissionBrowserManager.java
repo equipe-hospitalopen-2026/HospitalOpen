@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Open Hospital (www.open-hospital.org)
  * Copyright © 2006-2024 Informatici Senza Frontiere (info@informaticisenzafrontiere.org)
  *
@@ -435,49 +435,79 @@ public class AdmissionBrowserManager {
 		return admission.getDisDate() == null ? today : admission.getDisDate();
 	}
 
-	private void validateMaternityDates(Admission admission, LocalDateTime today, List<OHExceptionMessage> errors) {
-		LocalDateTime dateIn = admission.getAdmDate();
-		LocalDateTime limit = getUpperLimitDate(admission, today);
-		LocalDateTime visitDate = admission.getVisitDate();
-		LocalDateTime deliveryDate = admission.getDeliveryDate();
-		LocalDateTime ctrl1Date = admission.getCtrlDate1();
-		LocalDateTime ctrl2Date = admission.getCtrlDate2();
-		LocalDateTime abortDate = admission.getAbortDate();
 
-		if (visitDate != null && (visitDate.isBefore(dateIn) || visitDate.isAfter(limit))) {
-			errors.add(new OHExceptionMessage(MessageBundle.getMessage("angal.admission.pleaseinsertavalidvisitdate.msg")));
-		}
+  private boolean isMaternityWard(Admission admission) {
+          Ward ward = admission.getWard();
+          return ward != null && "M".equalsIgnoreCase(ward.getCode());
+  }
+  private void validateMaternityDates(Admission admission, LocalDateTime today, List<OHExceptionMessage> errors) {
+          LocalDateTime dateIn = admission.getAdmDate();
+          LocalDateTime limit = getUpperLimitDate(admission, today);
 
-		if (deliveryDate != null) {
-			LocalDateTime start = visitDate == null ? dateIn : visitDate;
-			if (deliveryDate.isBefore(start) || deliveryDate.isAfter(limit)) {
-				errors.add(new OHExceptionMessage(MessageBundle.getMessage("angal.admission.pleaseinsertavaliddeliverydate.msg")));
-			}
-		}
+          validateMaternityVisitDate(admission.getVisitDate(), dateIn, limit, errors);
+          validateMaternityDeliveryDate(admission.getDeliveryDate(), admission.getVisitDate(), dateIn, limit, errors);
+          validateMaternityControlDates(admission, limit, errors);
+          validateMaternityAbortDate(admission, limit, errors);
+  }
 
-		if (ctrl1Date != null) {
-			if (deliveryDate == null) {
-				errors.add(new OHExceptionMessage(MessageBundle.getMessage("angal.admission.controln1datenodeliverydatefound.msg")));
-			} else if (ctrl1Date.isBefore(deliveryDate) || ctrl1Date.isAfter(limit)) {
-				errors.add(new OHExceptionMessage(MessageBundle.getMessage("angal.admission.pleaseinsertavalidcontroln1date.msg")));
-			}
-		}
+  private void validateMaternityVisitDate(LocalDateTime visitDate, LocalDateTime dateIn, LocalDateTime limit,
+          List<OHExceptionMessage> errors) {
+          if (visitDate != null && (visitDate.isBefore(dateIn) || visitDate.isAfter(limit))) {
+                  errors.add(new OHExceptionMessage(MessageBundle.getMessage("angal.admission.pleaseinsertavalidvisitdate.msg")));
+          }
+  }
 
-		if (ctrl2Date != null) {
-			if (ctrl1Date == null) {
-				errors.add(new OHExceptionMessage(MessageBundle.getMessage("angal.admission.controldaten2controldaten1notfound.msg")));
-			} else if (ctrl2Date.isBefore(ctrl1Date) || ctrl2Date.isAfter(limit)) {
-				errors.add(new OHExceptionMessage(MessageBundle.getMessage("angal.admission.pleaseinsertavalidcontroln2date.msg")));
-			}
-		}
+  private void validateMaternityDeliveryDate(LocalDateTime deliveryDate, LocalDateTime visitDate, LocalDateTime dateIn,
+          LocalDateTime limit, List<OHExceptionMessage> errors) {
+          if (deliveryDate == null) {
+                  return;
+          }
+          LocalDateTime start = visitDate == null ? dateIn : visitDate;
+          if (deliveryDate.isBefore(start) || deliveryDate.isAfter(limit)) {
+                  errors.add(new OHExceptionMessage(MessageBundle.getMessage("angal.admission.pleaseinsertavaliddeliverydate.msg")));
+          }
+  }
 
-		if (abortDate != null
-			&& (ctrl2Date != null && abortDate.isBefore(ctrl2Date) || ctrl1Date != null && abortDate.isBefore(ctrl1Date)
-				|| abortDate.isBefore(visitDate)
-				|| abortDate.isAfter(limit))) {
-			errors.add(new OHExceptionMessage(MessageBundle.getMessage("angal.admission.pleaseinsertavalidabortdate.msg")));
-		}
-	}
+  private void validateMaternityControlDates(Admission admission, LocalDateTime limit, List<OHExceptionMessage> errors) {
+          LocalDateTime deliveryDate = admission.getDeliveryDate();
+          LocalDateTime ctrl1Date = admission.getCtrlDate1();
+          LocalDateTime ctrl2Date = admission.getCtrlDate2();
+
+          if (ctrl1Date != null) {
+                  if (deliveryDate == null) {
+                          errors.add(new OHExceptionMessage(MessageBundle.getMessage("angal.admission.controln1datenodeliverydatefound.msg")));
+                  } else if (ctrl1Date.isBefore(deliveryDate) || ctrl1Date.isAfter(limit)) {
+                          errors.add(new OHExceptionMessage(MessageBundle.getMessage("angal.admission.pleaseinsertavalidcontroln1date.msg")));
+                  }
+          }
+
+          if (ctrl2Date != null) {
+                  if (ctrl1Date == null) {
+                          errors.add(new OHExceptionMessage(MessageBundle.getMessage("angal.admission.controldaten2controldaten1notfound.msg")));
+                  } else if (ctrl2Date.isBefore(ctrl1Date) || ctrl2Date.isAfter(limit)) {
+                          errors.add(new OHExceptionMessage(MessageBundle.getMessage("angal.admission.pleaseinsertavalidcontroln2date.msg")));
+                  }
+          }
+  }
+
+  private void validateMaternityAbortDate(Admission admission, LocalDateTime limit, List<OHExceptionMessage> errors) {
+          LocalDateTime abortDate = admission.getAbortDate();
+          if (abortDate == null) {
+                  return;
+          }
+          LocalDateTime ctrl1Date = admission.getCtrlDate1();
+          LocalDateTime ctrl2Date = admission.getCtrlDate2();
+          LocalDateTime visitDate = admission.getVisitDate();
+
+          boolean invalidOrder = (ctrl2Date != null && abortDate.isBefore(ctrl2Date))
+                  || (ctrl1Date != null && abortDate.isBefore(ctrl1Date))
+                  || (visitDate != null && abortDate.isBefore(visitDate))
+                  || abortDate.isAfter(limit);
+
+          if (invalidOrder) {
+                  errors.add(new OHExceptionMessage(MessageBundle.getMessage("angal.admission.pleaseinsertavalidabortdate.msg")));
+          }
+  }
 
 	private boolean checkDuplicatedDiseaseOut(Disease diseaseOut1, Disease diseaseOut2, Disease diseaseOut3) {
 		return (diseaseOut2 != null && diseaseOut1.getCode().equals(diseaseOut2.getCode()))
