@@ -128,6 +128,7 @@ public class FileSystemDicomManager implements DicomManagerInterface {
 				try {
 					_longs[i] = Long.parseLong(files[i].getName().substring(0, files[i].getName().indexOf('.')));
 				} catch (Exception e) {
+					LOGGER.warn("Unparsable file name: {}", files[i].getName());
 				}
 			}
 
@@ -514,7 +515,7 @@ public class FileSystemDicomManager implements DicomManagerInterface {
 				}
 			}
 		} catch (Exception exc) {
-
+			LOGGER.error(exc.getMessage(), exc);
 		}
 		return rv;
 	}
@@ -585,6 +586,7 @@ public class FileSystemDicomManager implements DicomManagerInterface {
 			try {
 				_longs[i] = Long.parseLong(files[i].getName().substring(0, files[i].getName().indexOf('.')));
 			} catch (Exception e) {
+				LOGGER.warn("Unparsable file name: {}", files[i].getName());
 			}
 		}
 
@@ -665,6 +667,8 @@ public class FileSystemDicomManager implements DicomManagerInterface {
 		try {
 			seriesFolder = getSerieDir(patientId, seriesNumber, false);
 		} catch (IOException e) {
+			LOGGER.error(e.getMessage(), e);
+			return false;
 		}
 		return seriesFolder.exists();
 	}
