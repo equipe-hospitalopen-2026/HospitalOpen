@@ -25,10 +25,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.FileReader;
-import java.io.FilenameFilter;
 import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
 import java.io.PrintStream;
 import java.sql.Blob;
 import java.sql.SQLException;
@@ -70,14 +67,10 @@ public class FileSystemDicomManager implements DicomManagerInterface {
 	private static String DICOM_DATE_FORMAT_ZONED = "EEE MMM dd HH:mm:ss z yyyy";
 	private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(DICOM_DATE_FORMAT_ZONED, new Locale("en"));
 
+	private final DicomDiskStorage storage = new DicomDiskStorage();
+
 	public FileSystemDicomManager() {
 	}
-
-	/**
-	 * Root dir for data storage
-	 */
-	private File dir;
-	private FilterSerieDetail dsf = new FilterSerieDetail();
 
 	/**
 	 * Constructor
@@ -86,8 +79,9 @@ public class FileSystemDicomManager implements DicomManagerInterface {
 	 */
 	public FileSystemDicomManager(Properties externalPrp) throws OHDicomException {
 		try {
-			dir = new File(externalPrp.getProperty("dicom.storage.filesystem"));
-			recourse(dir);
+			File dir = new File(externalPrp.getProperty("dicom.storage.filesystem"));
+			storage.setDir(dir);
+			storage.recourse(dir);
 		} catch (Exception exception) {
 			LOGGER.error(exception.getMessage(), exception);
 			throw new OHDicomException(exception,
@@ -99,7 +93,7 @@ public class FileSystemDicomManager implements DicomManagerInterface {
 	 * @param externalPrp the properties to set
 	 */
 	public void setDir(Properties externalPrp) {
-		this.dir = new File(externalPrp.getProperty("dicom.storage.filesystem"));
+		storage.setDir(new File(externalPrp.getProperty("dicom.storage.filesystem")));
 	}
 
 	/**
@@ -117,9 +111,9 @@ public class FileSystemDicomManager implements DicomManagerInterface {
 			if (seriesNumber == null || seriesNumber.trim().isEmpty() || seriesNumber.equalsIgnoreCase("null")) {
 				return null;
 			}
-			File df = getSerieDir(patientID, seriesNumber, false);
+			File df = storage.getSerieDir(patientID, seriesNumber, false);
 
-			File[] files = df.listFiles(dsf);
+			File[] files = storage.listFrames(df);
 
 			long[] _longs = new long[files.length];
 
@@ -161,7 +155,7 @@ public class FileSystemDicomManager implements DicomManagerInterface {
 			if (seriesNumber == null || seriesNumber.trim().isEmpty() || seriesNumber.equalsIgnoreCase("null")) {
 				throw new OHDicomException(new OHExceptionMessage("The series number is null or missing."));
 			}
-			File deleteFolder = getSerieDir(patientId, seriesNumber, false);
+			File deleteFolder = storage.getSerieDir(patientId, seriesNumber, false);
 			File[] f = deleteFolder.listFiles();
 
 			for (File file : f) {
@@ -225,12 +219,12 @@ public class FileSystemDicomManager implements DicomManagerInterface {
 	@Override
 	public FileDicom[] loadPatientFiles(int patientId) throws OHDicomException {
 		try {
-			File df = getPatientDir(patientId);
+			File df = storage.getPatientDir(patientId);
 			File[] series = df.listFiles();
 			FileDicom[] db = new FileDicom[series.length];
 
 			for (int i = 0; i < series.length; i++) {
-				long idFile = getFirst(series[i]);
+				long idFile = storage.getFirst(series[i]);
 				db[i] = loadMetadata(idFile, patientId, series[i].getName());
 			}
 
@@ -266,7 +260,7 @@ public class FileSystemDicomManager implements DicomManagerInterface {
 				dicom.setDicomSeriesInstanceUID("<org_root>." + seriesNumber);
 			}
 
-			long idFile = nextId();
+			long idFile = storage.nextId();
 			// dicomInstanceUID is used to identify a unique file in the series (like DM_FILE_ID in the DB)
 			// so cannot be empty and will be used only for this cycle
 			if (dicomInstanceUID == null || dicomInstanceUID.isEmpty()) {
@@ -274,7 +268,7 @@ public class FileSystemDicomManager implements DicomManagerInterface {
 				dicom.setDicomInstanceUID(dicomInstanceUID);
 			}
 
-			File df = getSerieDir(patId, seriesNumber, true);
+			File df = storage.getSerieDir(patId, seriesNumber, true);
 			File properties = new File(df, idFile + ".properties");
 			try (FileOutputStream fos = new FileOutputStream(properties, false); PrintStream ps = new PrintStream(fos)) {
 				ps.println("idFile =" + idFile);
@@ -307,12 +301,12 @@ public class FileSystemDicomManager implements DicomManagerInterface {
 			Blob blob = dicom.getDicomData().getData();
 			int blobLength = (int) blob.length();
 			byte[] blobAsBytes = blob.getBytes(1, blobLength);
-			save(data, blobAsBytes);
+			storage.save(data, blobAsBytes);
 			File thumn = new File(df, idFile + ".thumn");
 			blob = dicom.getDicomThumbnail();
 			blobLength = (int) blob.length();
 			blobAsBytes = blob.getBytes(1, blobLength);
-			save(thumn, blobAsBytes);
+			storage.save(thumn, blobAsBytes);
 		} catch (Exception exception) {
 			throw new OHDicomException(exception,
 				new OHExceptionMessage(MessageBundle.formatMessage("angal.dicommanager.genericerror.fmt.msg", exception.getMessage())));
@@ -328,8 +322,8 @@ public class FileSystemDicomManager implements DicomManagerInterface {
 			return null;
 		}
 		FileDicom rv = new FileDicom();
-		File sd = getSerieDir(patientId, series, false);
-		rv.setFrameCount(getFramesCount(patientId, series));
+		File sd = storage.getSerieDir(patientId, series, false);
+		rv.setFrameCount(storage.getFramesCount(patientId, series));
 		parseDicomProperties(idFile, rv, sd);
 		rv.setDicomThumbnail(loadThumbnail(sd, idFile));
 		return rv;
@@ -344,7 +338,7 @@ public class FileSystemDicomManager implements DicomManagerInterface {
 			return null;
 		}
 		FileDicom rv = new FileDicom();
-		File sd = getSerieDir(patientId, series, false);
+		File sd = storage.getSerieDir(patientId, series, false);
 		parseDicomProperties(idFile, rv, sd);
 		DicomData dicomData = new DicomData(loadDicomData(sd, idFile));
 		rv.setDicomData(dicomData);
@@ -441,7 +435,7 @@ public class FileSystemDicomManager implements DicomManagerInterface {
 			if (diuid == null || diuid.trim().isEmpty() || diuid.equalsIgnoreCase("null")) {
 				return false;
 			}
-			File df = getSerieDir(patId, serieNumber, true);
+			File df = storage.getSerieDir(patId, serieNumber, true);
 			File[] files = df.listFiles();
 			int i = 0;
 			while (!rv && i < files.length) {
@@ -474,128 +468,6 @@ public class FileSystemDicomManager implements DicomManagerInterface {
 			p.load(fr);
 		}
 		return p;
-	}
-
-	/**
-	 * frames counter
-	 */
-	private int getFramesCount(int patID, String serieNumber) throws IOException {
-		File df = getSerieDir(patID, serieNumber, false);
-		File[] files = df.listFiles(dsf);
-		return files.length;
-	}
-
-	/**
-	 * emulate SQL sequence on filesystem
-	 */
-	private synchronized long nextId() throws IOException {
-		long rv = 0;
-
-		try {
-			File i = new File(dir, "dicom.storage");
-			if (i.exists()) {
-				try (FileInputStream fis = new FileInputStream(i)) {
-					try (ObjectInputStream ois = new ObjectInputStream(fis)) {
-						rv = ois.readLong();
-					}
-				}
-			}
-
-			i.delete();
-
-			i = new File(dir, "dicom.storage");
-
-			rv++;
-
-			try (FileOutputStream fos = new FileOutputStream(i)) {
-				try (ObjectOutputStream oos = new ObjectOutputStream(fos)) {
-					oos.writeLong(rv);
-					oos.flush();
-					fos.flush();
-				}
-			}
-		} catch (Exception exc) {
-			LOGGER.error(exc.getMessage(), exc);
-		}
-		return rv;
-	}
-
-	/**
-	 * retrieve patient's series folder
-	 */
-	private File getSerieDir(int patId, String serie, boolean recourse) throws IOException {
-		File fm = getPatientDir(patId);
-		File f = new File(fm, serie);
-
-		if (recourse) {
-			recourse(f);
-		}
-		return f;
-	}
-
-	/**
-	 * retrieve patient folder
-	 */
-	private File getPatientDir(int patId) throws IOException {
-		File f = new File(dir, String.valueOf(patId));
-		recourse(f);
-		return f;
-	}
-
-	/**
-	 * 
-	 * recorsive function for create folder structure if missing
-	 */
-	private void recourse(File f) throws IOException {
-		if (f.exists()) {
-			return;
-		}
-		File fp = f.getParentFile();
-
-		if (fp != null) {
-			recourse(fp);
-		}
-
-		if (!f.exists()) {
-			f.mkdir();
-		}
-	}
-
-	/**
-	 * Save content in specified file
-	 * 
-	 * @param outFile the file to write into
-	 * @param content byte vector to write
-	 */
-	private void save(File outFile, byte[] content) throws IOException {
-		try (FileOutputStream fos = new FileOutputStream(outFile)) {
-			fos.write(content);
-			fos.flush();
-		}
-	}
-
-	/**
-	 * Return the first idFile in the serie
-	 */
-	private long getFirst(File df) {
-		File[] files = df.listFiles(dsf);
-
-		long[] _longs = new long[files.length];
-
-		for (int i = 0; i < _longs.length; i++) {
-			try {
-				_longs[i] = Long.parseLong(files[i].getName().substring(0, files[i].getName().indexOf('.')));
-			} catch (Exception e) {
-				LOGGER.warn("Unparsable file name: {}", files[i].getName());
-			}
-		}
-
-		Arrays.sort(_longs);
-
-		if (_longs.length > 0) {
-			return _longs[0];
-		}
-		return -1;
 	}
 
 	private FileDicom[] compact(FileDicom[] db) {
@@ -647,25 +519,11 @@ public class FileSystemDicomManager implements DicomManagerInterface {
 		}
 	}
 
-	/**
-	 * Filter for files .thumn
-	 */
-	class FilterSerieDetail implements FilenameFilter {
-
-		@Override
-		public boolean accept(File dir, String name) {
-			if (name == null) {
-				return false;
-			}
-			return name.endsWith(".thumn");
-		}
-	}
-
 	@Override
 	public boolean exist(int patientId, String seriesNumber) throws OHServiceException {
 		File seriesFolder = null;
 		try {
-			seriesFolder = getSerieDir(patientId, seriesNumber, false);
+			seriesFolder = storage.getSerieDir(patientId, seriesNumber, false);
 		} catch (IOException e) {
 			LOGGER.error(e.getMessage(), e);
 			return false;
