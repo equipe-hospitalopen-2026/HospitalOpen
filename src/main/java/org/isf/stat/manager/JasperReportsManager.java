@@ -22,11 +22,8 @@
 package org.isf.stat.manager;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -44,12 +41,8 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.PropertyResourceBundle;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import javax.sql.DataSource;
@@ -76,17 +69,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-import net.sf.jasperreports.engine.JRBand;
-import net.sf.jasperreports.engine.JRChild;
 import net.sf.jasperreports.engine.JRException;
-import net.sf.jasperreports.engine.JRExpressionChunk;
 import net.sf.jasperreports.engine.JRParameter;
 import net.sf.jasperreports.engine.JRQuery;
 import net.sf.jasperreports.engine.JasperExportManager;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
-import net.sf.jasperreports.engine.base.JRBaseSubreport;
 import net.sf.jasperreports.engine.util.JRLoader;
 
 @Component
@@ -111,6 +100,8 @@ public class JasperReportsManager {
 	private DataSource dataSource;
 
 	private WardBrowserManager wardManager;
+
+	private final ReportBundleResolver bundleResolver = new ReportBundleResolver();
 
 	public JasperReportsManager(HospitalBrowsingManager hospitalBrowsingManager, DataSource dataSource, WardBrowserManager wardManager) {
 		this.hospitalManager = hospitalBrowsingManager;
@@ -257,7 +248,7 @@ public class JasperReportsManager {
 
 		try {
 			HashMap<String, Object> parameters = getHospitalParameters();
-			addBundleParameter(RPT_BASE, jasperFileName, parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, jasperFileName, parameters);
 
 			String patID = String.valueOf(patientID);
 
@@ -282,7 +273,7 @@ public class JasperReportsManager {
 			HashMap<String, Object> parameters = getHospitalParameters();
 
 			StringBuilder sbTxtFilename = new StringBuilder(jasperFileName).append("Txt");
-			addBundleParameter(RPT_BASE, sbTxtFilename.toString(), parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, sbTxtFilename.toString(), parameters);
 
 			parameters.put(JRParameter.IS_IGNORE_PAGINATION, Boolean.TRUE);
 			parameters.put("billID", String.valueOf(billID)); // real param
@@ -302,7 +293,7 @@ public class JasperReportsManager {
 		try {
 			HashMap<String, Object> parameters = getHospitalParameters();
 			StringBuilder sbTxtFilename = new StringBuilder(jasperFileName).append("Txt");
-			addBundleParameter(RPT_BASE, sbTxtFilename.toString(), parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, sbTxtFilename.toString(), parameters);
 
 			parameters.put("billID", String.valueOf(billID)); // real param
 
@@ -320,7 +311,7 @@ public class JasperReportsManager {
 
 		try {
 			HashMap<String, Object> parameters = getHospitalParameters();
-			addBundleParameter(RPT_BASE, jasperFileName, parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, jasperFileName, parameters);
 
 			parameters.put("billID", String.valueOf(billID)); // real param
 
@@ -340,7 +331,7 @@ public class JasperReportsManager {
 
 		try {
 			HashMap<String, Object> parameters = getHospitalParameters();
-			addBundleParameter(RPT_BASE, jasperFileName, parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, jasperFileName, parameters);
 
 			parameters.put("billID", String.valueOf(billID)); // real param
 			parameters.put("collectionbillsId", billListId); // real param
@@ -363,7 +354,7 @@ public class JasperReportsManager {
 			HashMap<String, Object> parameters = getHospitalParameters();
 
 			StringBuilder sbTxtFilename = new StringBuilder(jasperFileName).append("Txt");
-			addBundleParameter(RPT_BASE, sbTxtFilename.toString(), parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, sbTxtFilename.toString(), parameters);
 
 			parameters.put("billID", String.valueOf(billID)); // real param
 			parameters.put("collectionbillsId", billListId); // real param
@@ -382,7 +373,7 @@ public class JasperReportsManager {
 
 		try {
 			HashMap<String, Object> parameters = getHospitalParameters();
-			addBundleParameter(RPT_BASE, jasperFileName, parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, jasperFileName, parameters);
 
 			String patID = String.valueOf(patientID);
 
@@ -405,7 +396,7 @@ public class JasperReportsManager {
 
 		try {
 			HashMap<String, Object> parameters = new HashMap<>();
-			addBundleParameter(RPT_BASE, jasperFileName, parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, jasperFileName, parameters);
 
 			String patID = String.valueOf(patientID);
 
@@ -427,7 +418,7 @@ public class JasperReportsManager {
 
 		try {
 			HashMap<String, Object> parameters = getHospitalParameters();
-			addBundleParameter(RPT_BASE, jasperFileName, parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, jasperFileName, parameters);
 
 			parameters.put("patientID", String.valueOf(patientID)); // real param
 
@@ -446,7 +437,7 @@ public class JasperReportsManager {
 
 		try {
 			HashMap<String, Object> parameters = getHospitalParameters();
-			addBundleParameter(RPT_BASE, jasperFileName, parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, jasperFileName, parameters);
 
 			parameters.put("wardID", String.valueOf(wardID)); // real param
 			parameters.put("date", toDate(date)); // real param
@@ -472,7 +463,7 @@ public class JasperReportsManager {
 		try {
 
 			HashMap<String, Object> parameters = getHospitalParameters();
-			addBundleParameter(RPT_BASE, jasperFileName, parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, jasperFileName, parameters);
 
 			DateTimeFormatter dtf = DateTimeFormatter.ofPattern(YYYY_MM_DD);
 			dateFrom = dateFrom.minusDays(1);
@@ -511,7 +502,7 @@ public class JasperReportsManager {
 
 		try {
 			HashMap<String, Object> parameters = getHospitalParameters();
-			addBundleParameter(RPT_BASE, jasperFileName, parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, jasperFileName, parameters);
 
 			LocalDateTime date = TimeTools.getNow();
 			DateTimeFormatter formatter = DateTimeFormatter.ofPattern(E_D_MMMM_YYYY);
@@ -537,7 +528,7 @@ public class JasperReportsManager {
 				date = TimeTools.getNow();
 			}
 			HashMap<String, Object> parameters = compileGenericReportPharmaceuticalAMCparameters(date);
-			addBundleParameter(RPT_BASE, jasperFileName, parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, jasperFileName, parameters);
 
 			DateTimeFormatter formatter = DateTimeFormatter.ofPattern(YYYY_MM_DD);
 			String todayFile = formatter.format(date);
@@ -646,7 +637,7 @@ public class JasperReportsManager {
 
 		try {
 			HashMap<String, Object> parameters = getHospitalParameters();
-			addBundleParameter(RPT_BASE, jasperFileName, parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, jasperFileName, parameters);
 
 			if (date == null) {
 				date = TimeTools.getNow();
@@ -693,7 +684,7 @@ public class JasperReportsManager {
 			}
 
 			HashMap<String, Object> parameters = getHospitalParameters();
-			addBundleParameter(RPT_BASE, jasperFileName, parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, jasperFileName, parameters);
 
 			parameters.put("fromdate", toDate(dateFrom));
 			parameters.put("todate", toDate(dateTo));
@@ -765,7 +756,7 @@ public class JasperReportsManager {
 
 		try {
 			HashMap<String, Object> parameters = getHospitalParameters();
-			addBundleParameter(RPT_BASE, jasperFileName, parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, jasperFileName, parameters);
 
 			if (date == null) {
 				date = TimeTools.getNow();
@@ -794,7 +785,7 @@ public class JasperReportsManager {
 
 		try {
 			HashMap<String, Object> parameters = compileGenericReportUserInDateParameters(fromDate, toDate, aUser);
-			addBundleParameter(RPT_BASE, jasperFileName, parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, jasperFileName, parameters);
 
 			String date = new SimpleDateFormat(YYYY_M_MDD).format(new Date());
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(aUser, date), "pdf");
@@ -814,7 +805,7 @@ public class JasperReportsManager {
 			HashMap<String, Object> parameters = compileGenericReportUserInDateParameters(fromDate, toDate, aUser);
 
 			StringBuilder sbTxtFilename = new StringBuilder(jasperFileName).append("Txt");
-			addBundleParameter(RPT_BASE, sbTxtFilename.toString(), parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, sbTxtFilename.toString(), parameters);
 
 			String filename = compileJasperFilename(RPT_BASE, jasperFileName);
 
@@ -832,7 +823,7 @@ public class JasperReportsManager {
 
 		try {
 			HashMap<String, Object> parameters = getHospitalParameters();
-			addBundleParameter(RPT_BASE, jasperFileName, parameters);
+			bundleResolver.addBundleParameter(RPT_BASE, jasperFileName, parameters);
 
 			String patID = String.valueOf(patientID);
 
@@ -856,7 +847,7 @@ public class JasperReportsManager {
 
 		try {
 			HashMap<String, Object> parameters = compileGenericReportFromDateToDateParameters(fromDate, toDate);
-			addBundleParameter(jasperFileFolder, jasperFileName, parameters);
+			bundleResolver.addBundleParameter(jasperFileFolder, jasperFileName, parameters);
 
 			String pdfFilename = compilePDFFilename(jasperFileFolder, jasperFileName, null, "pdf");
 			String filename = compileJasperFilename(jasperFileFolder, jasperFileName);
@@ -875,7 +866,7 @@ public class JasperReportsManager {
 
 		try {
 			HashMap<String, Object> parameters = compileGenericReportFromDateToDateParameters(fromDate, toDate);
-			addBundleParameter(jasperFileFolder, jasperFileName, parameters);
+			bundleResolver.addBundleParameter(jasperFileFolder, jasperFileName, parameters);
 
 			String pdfFilename = compilePDFFilename(jasperFileFolder, jasperFileName, null, "pdf");
 			String filename = compileJasperFilename(jasperFileFolder, jasperFileName);
@@ -1016,7 +1007,7 @@ public class JasperReportsManager {
 	private Map<String, Object> compileGenericReportMYParameters(Integer month, Integer year, String jasperFileFolder, String jasperFileName)
 		throws OHServiceException {
 		HashMap<String, Object> parameters = getHospitalParameters();
-		addBundleParameter(jasperFileFolder, jasperFileName, parameters);
+		bundleResolver.addBundleParameter(jasperFileFolder, jasperFileName, parameters);
 
 		parameters.put("year", String.valueOf(year)); // real param
 		parameters.put("month", String.valueOf(month)); // real param
@@ -1045,67 +1036,6 @@ public class JasperReportsManager {
 		return parameters;
 	}
 
-	private void addBundleParameter(String jasperFileFolder, String jasperFileName, HashMap<String, Object> parameters) {
-
-		/*
-		 * Some reports use pre-formatted dates, that need to be localized as well (days, months, etc...) For this reason we pass the same Locale used in the
-		 * application (otherwise it would use the Locale used on the user client machine)
-		 */
-		parameters.put(JRParameter.REPORT_LOCALE, Locale.getDefault());
-
-		addReportBundleParameter(JRParameter.REPORT_RESOURCE_BUNDLE, jasperFileFolder, jasperFileName, parameters);
-
-		/*
-		 * Jasper Reports may contain subreports and we should pass also those. The parent report must contain parameters like:
-		 *
-		 * SUBREPORT_RESOURCE_BUNDLE_1 SUBREPORT_RESOURCE_BUNDLE_2 SUBREPORT_RESOURCE_BUNDLE_...
-		 *
-		 * and pass them as REPORT_RESOURCE_BUNDLE to each related subreport.
-		 *
-		 * If nothing is passed, subreports still work, but REPORT_LOCALE will be used (if passed to the subreport) and corresponding bundle (UTF-8 decoding not
-		 * available)
-		 */
-		try {
-			LOGGER.debug("Search subreports for {}...", jasperFileName);
-			addSubReportsBundleParameters(jasperFileFolder, jasperFileName, parameters);
-		} catch (JRException e) {
-			LOGGER.error(">> error loading subreport bundle, default will be used");
-			LOGGER.error(e.getMessage());
-		}
-	}
-
-	private void addSubReportsBundleParameters(String jasperFileFolder, String jasperFileName, Map<String, Object> parameters) throws JRException {
-		File jasperFile = new File(compileJasperFilename(jasperFileFolder, jasperFileName));
-		final JasperReport jasperReport = (JasperReport) JRLoader.loadObject(jasperFile);
-		JRBand[] bands = jasperReport.getAllBands(); // Get all bands
-		for (JRBand band : bands) {
-			List<JRChild> elements = band.getChildren(); // Get all children
-			for (JRChild child : elements) {
-				int index = 1;
-				if (child instanceof JRBaseSubreport subreport) { // This is a subreport
-					String expression = ""; // Lets find out the expression used
-					JRExpressionChunk[] chunks = subreport.getExpression().getChunks();
-					for (JRExpressionChunk c : chunks) {
-						expression += c.getText();
-					}
-
-					/*
-					 * add indexed subreport bundle
-					 */
-					Pattern pattern = Pattern.compile("\"(.*)\"");
-					Matcher matcher = pattern.matcher(expression);
-					if (matcher.find()) {
-						String subreportName = matcher.group(1).split("\\.")[0];
-						LOGGER.debug("found a subreport: {}", subreportName);
-						addReportBundleParameter("SUBREPORT_RESOURCE_BUNDLE_" + index, jasperFileFolder, subreportName, parameters);
-					} else {
-						LOGGER.error(">> unexpected subreport expression {}", expression);
-					}
-				}
-			}
-		}
-	}
-
 	private String getPatientPhotoFile(String patID) {
 		String patientPhotoFile = null;
 		if (!PatientIoOperations.LOAD_FROM_DB.equals(GeneralData.PATIENTPHOTOSTORAGE)) {
@@ -1113,36 +1043,6 @@ public class JasperReportsManager {
 			LOGGER.debug("PATIENT_PHOTO = {}", patientPhotoFile);
 		}
 		return patientPhotoFile;
-	}
-
-	private void addReportBundleParameter(String jasperParameter, String jasperFileFolder, String jasperFileName, Map<String, Object> parameters) {
-		// This is needed because new Locale() returns lowercase codes (eg. "am_et") and this would fail the path case matching
-		String language = GeneralData.LANGUAGE;
-		Path langSpecificPath = Path.of(jasperFileFolder, language, jasperFileName + ".properties");
-		// TODO: Remove legacy fallback after all installations include file migrations (OP-214)
-		Path legacyPath = Path.of(jasperFileFolder, jasperFileName + "_" + GeneralData.LANGUAGE + ".properties");
-		Path defaultPath = Path.of(jasperFileFolder, jasperFileName + ".properties");
-
-		Path propsPath = null;
-		if (Files.exists(langSpecificPath)) {
-			propsPath = langSpecificPath;
-		} else if (Files.exists(legacyPath)) {
-			LOGGER.warn(">> using legacy bundle path for '{}'; migrate to language subfolder structure.", jasperFileName);
-			propsPath = legacyPath;
-		} else if (Files.exists(defaultPath)) {
-			LOGGER.debug(">> no resource bundle for language '{}' found for report '{}', using default bundle.", language, jasperFileName);
-			propsPath = defaultPath;
-		}
-
-		if (propsPath != null) {
-			try (InputStreamReader reader = new InputStreamReader(new FileInputStream(propsPath.toFile()), StandardCharsets.UTF_8)) {
-				parameters.put(jasperParameter, new PropertyResourceBundle(reader));
-			} catch (IOException e) {
-				LOGGER.error(">> error loading bundle for report {}", jasperFileName);
-			}
-		} else if (!Locale.ENGLISH.getLanguage().equals(language)) {
-			LOGGER.debug(">> no resource bundle for language '{}' found for report '{}', using JRXML default.", language, jasperFileName);
-		}
 	}
 
 	private JasperReportResultDto generateJasperReport(String jasperFilename, String filename, Map<String, Object> parameters)
@@ -1155,7 +1055,7 @@ public class JasperReportsManager {
 		return new JasperReportResultDto(jasperPrint, jasperFilename, filename);
 	}
 
-	private String compileJasperFilename(String folderName, String jasperFileName) {
+	static String compileJasperFilename(String folderName, String jasperFileName) {
 		StringBuilder sbFilename = new StringBuilder();
 		sbFilename.append(folderName);
 		sbFilename.append(File.separator);
