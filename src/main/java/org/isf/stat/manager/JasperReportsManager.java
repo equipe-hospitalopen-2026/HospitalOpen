@@ -197,7 +197,7 @@ public class JasperReportsManager {
 			String jasperFileName = "examslist";
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, null, "pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (Exception e) {
@@ -216,7 +216,7 @@ public class JasperReportsManager {
 			String jasperFileName = "diseaseslist";
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, null, "pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (Exception e) {
@@ -235,7 +235,7 @@ public class JasperReportsManager {
 			String jasperFileName = "operationslist";
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, null, "pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (Exception e) {
@@ -258,7 +258,7 @@ public class JasperReportsManager {
 
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(patID), "pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (Exception e) {
@@ -278,7 +278,7 @@ public class JasperReportsManager {
 			parameters.put(JRParameter.IS_IGNORE_PAGINATION, Boolean.TRUE);
 			parameters.put("billID", String.valueOf(billID)); // real param
 
-			String filename = compileJasperFilename(RPT_BASE, sbTxtFilename.toString());
+			String filename = ReportBundleResolver.compileJasperFilename(RPT_BASE, sbTxtFilename.toString());
 			String txtFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(String.valueOf(billID)), "txt");
 
 			return generateJasperReport(filename, txtFilename, parameters);
@@ -297,7 +297,7 @@ public class JasperReportsManager {
 
 			parameters.put("billID", String.valueOf(billID)); // real param
 
-			String filename = compileJasperFilename(RPT_BASE, sbTxtFilename.toString());
+			String filename = ReportBundleResolver.compileJasperFilename(RPT_BASE, sbTxtFilename.toString());
 			String txtFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(String.valueOf(billID)), "txt");
 
 			return generateJasperReport(filename, txtFilename, parameters);
@@ -317,7 +317,7 @@ public class JasperReportsManager {
 
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(String.valueOf(billID)), "pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (Exception e) {
@@ -338,7 +338,7 @@ public class JasperReportsManager {
 
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(String.valueOf(billID)), "pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (Exception e) {
@@ -359,7 +359,7 @@ public class JasperReportsManager {
 			parameters.put("billID", String.valueOf(billID)); // real param
 			parameters.put("collectionbillsId", billListId); // real param
 
-			String filename = compileJasperFilename(RPT_BASE, sbTxtFilename.toString());
+			String filename = ReportBundleResolver.compileJasperFilename(RPT_BASE, sbTxtFilename.toString());
 			String txtFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(String.valueOf(billID)), "txt");
 
 			return generateJasperReport(filename, txtFilename, parameters);
@@ -383,7 +383,7 @@ public class JasperReportsManager {
 
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(String.valueOf(opdID)), "pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (Exception e) {
@@ -405,7 +405,7 @@ public class JasperReportsManager {
 
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(String.valueOf(patientID)), "pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (Exception e) {
@@ -424,7 +424,7 @@ public class JasperReportsManager {
 
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(String.valueOf(patientID)), "pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (Exception e) {
@@ -445,7 +445,7 @@ public class JasperReportsManager {
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(String.valueOf(wardID), TimeTools.formatDateTime(date, YYYY_M_MDD)),
 				"pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (OHServiceException e) {
@@ -486,7 +486,7 @@ public class JasperReportsManager {
 
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(String.valueOf(patientID)), "pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (OHServiceException e) {
@@ -513,7 +513,7 @@ public class JasperReportsManager {
 
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(todayFile), "pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (Exception e) {
@@ -534,7 +534,7 @@ public class JasperReportsManager {
 			String todayFile = formatter.format(date);
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(todayFile), "pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (Exception e) {
@@ -553,7 +553,7 @@ public class JasperReportsManager {
 			String dateTodayQuery = TimeTools.formatDateTime((LocalDateTime) parameters.get("TODAY_DATE"), YYYY_MM_DD);
 			String dateStartQuery = TimeTools.formatDateTime((LocalDateTime) parameters.get("START_DATE"), YYYY_MM_DD);
 			String dateEndQuery = TimeTools.formatDateTime((LocalDateTime) parameters.get("END_DATE"), YYYY_MM_DD);
-			File jasperFile = new File(compileJasperFilename(RPT_BASE, jasperFileName));
+			File jasperFile = new File(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName));
 
 			JasperReport jasperReport = (JasperReport) JRLoader.loadObject(jasperFile);
 			JRQuery query = jasperReport.getMainDataset().getQuery();
@@ -599,7 +599,7 @@ public class JasperReportsManager {
 				date = TimeTools.getNow();
 			}
 			String dateQuery = TimeTools.formatDateTime(date, YYYY_MM_DD);
-			File jasperFile = new File(compileJasperFilename(RPT_BASE, jasperFileName));
+			File jasperFile = new File(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName));
 
 			JasperReport jasperReport = (JasperReport) JRLoader.loadObject(jasperFile);
 			JRQuery query = jasperReport.getMainDataset().getQuery();
@@ -663,7 +663,7 @@ public class JasperReportsManager {
 
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(dateFile), "pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (Exception e) {
@@ -698,7 +698,7 @@ public class JasperReportsManager {
 
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, null, "pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (Exception e) {
@@ -720,7 +720,7 @@ public class JasperReportsManager {
 			String dateFromQuery = TimeTools.formatDateTime(dateFrom, YYYY_MM_DD);
 			String dateToQuery = TimeTools.formatDateTime(dateTo, YYYY_MM_DD);
 
-			File jasperFile = new File(compileJasperFilename(RPT_BASE, jasperFileName));
+			File jasperFile = new File(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName));
 
 			JasperReport jasperReport = (JasperReport) JRLoader.loadObject(jasperFile);
 			JRQuery query = jasperReport.getMainDataset().getQuery();
@@ -772,7 +772,7 @@ public class JasperReportsManager {
 
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(dateFile), "pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (Exception e) {
@@ -790,7 +790,7 @@ public class JasperReportsManager {
 			String date = new SimpleDateFormat(YYYY_M_MDD).format(new Date());
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(aUser, date), "pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (Exception e) {
@@ -807,7 +807,7 @@ public class JasperReportsManager {
 			StringBuilder sbTxtFilename = new StringBuilder(jasperFileName).append("Txt");
 			bundleResolver.addBundleParameter(RPT_BASE, sbTxtFilename.toString(), parameters);
 
-			String filename = compileJasperFilename(RPT_BASE, jasperFileName);
+			String filename = ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName);
 
 			String date = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
 			String txtFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(aUser, date), "txt");
@@ -833,7 +833,7 @@ public class JasperReportsManager {
 
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(String.valueOf(admID)), "pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (Exception e) {
@@ -850,7 +850,7 @@ public class JasperReportsManager {
 			bundleResolver.addBundleParameter(jasperFileFolder, jasperFileName, parameters);
 
 			String pdfFilename = compilePDFFilename(jasperFileFolder, jasperFileName, null, "pdf");
-			String filename = compileJasperFilename(jasperFileFolder, jasperFileName);
+			String filename = ReportBundleResolver.compileJasperFilename(jasperFileFolder, jasperFileName);
 
 			JasperReportResultDto result = generateJasperReport(filename, pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
@@ -869,7 +869,7 @@ public class JasperReportsManager {
 			bundleResolver.addBundleParameter(jasperFileFolder, jasperFileName, parameters);
 
 			String pdfFilename = compilePDFFilename(jasperFileFolder, jasperFileName, null, "pdf");
-			String filename = compileJasperFilename(jasperFileFolder, jasperFileName);
+			String filename = ReportBundleResolver.compileJasperFilename(jasperFileFolder, jasperFileName);
 
 			JasperReportResultDto result = generateJasperReport(filename, pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
@@ -884,7 +884,7 @@ public class JasperReportsManager {
 		throws OHServiceException {
 
 		try {
-			String filename = compileJasperFilename(jasperFileFolder, jasperFileName);
+			String filename = ReportBundleResolver.compileJasperFilename(jasperFileFolder, jasperFileName);
 			File jasperFile = new File(filename);
 
 			JasperReport jasperReport = (JasperReport) JRLoader.loadObject(jasperFile);
@@ -913,7 +913,7 @@ public class JasperReportsManager {
 		throws OHServiceException {
 
 		try {
-			File jasperFile = new File(compileJasperFilename(jasperFileFolder, jasperFileName));
+			File jasperFile = new File(ReportBundleResolver.compileJasperFilename(jasperFileFolder, jasperFileName));
 			JasperReport jasperReport = (JasperReport) JRLoader.loadObject(jasperFile);
 			JRQuery query = jasperReport.getMainDataset().getQuery();
 			String queryString = query.getText();
@@ -945,7 +945,7 @@ public class JasperReportsManager {
 			Map<String, Object> parameters = compileGenericReportMYParameters(month, year, jasperFileFolder, jasperFileName);
 			String pdfFilename = compilePDFFilename(jasperFileFolder, jasperFileName, Arrays.asList(String.valueOf(year), String.valueOf(month)), "pdf");
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(jasperFileFolder, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(jasperFileFolder, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 			return result;
 		} catch (Exception e) {
@@ -958,7 +958,7 @@ public class JasperReportsManager {
 		throws OHServiceException {
 
 		try {
-			File jasperFile = new File(compileJasperFilename(jasperFileFolder, jasperFileName));
+			File jasperFile = new File(ReportBundleResolver.compileJasperFilename(jasperFileFolder, jasperFileName));
 			JasperReport jasperReport = (JasperReport) JRLoader.loadObject(jasperFile);
 			JRQuery query = jasperReport.getMainDataset().getQuery();
 			String queryString = query.getText();
@@ -1055,15 +1055,6 @@ public class JasperReportsManager {
 		return new JasperReportResultDto(jasperPrint, jasperFilename, filename);
 	}
 
-	static String compileJasperFilename(String folderName, String jasperFileName) {
-		StringBuilder sbFilename = new StringBuilder();
-		sbFilename.append(folderName);
-		sbFilename.append(File.separator);
-		sbFilename.append(jasperFileName);
-		sbFilename.append(".jasper");
-		return sbFilename.toString();
-	}
-
 	private String compilePDFFilename(String folderName, String jasperFileName, List<String> params, String ext) {
 		StringBuilder sbFilename = new StringBuilder();
 		sbFilename.append(folderName);
@@ -1126,7 +1117,7 @@ public class JasperReportsManager {
 			String pdfFilename = compilePDFFilename(RPT_BASE, jasperFileName, Arrays.asList(String.valueOf(inventory.getId())), "pdf ");
 			LOGGER.info("Generated PDF File: {}", pdfFilename);
 
-			JasperReportResultDto result = generateJasperReport(compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
+			JasperReportResultDto result = generateJasperReport(ReportBundleResolver.compileJasperFilename(RPT_BASE, jasperFileName), pdfFilename, parameters);
 			JasperExportManager.exportReportToPdfFile(result.getJasperPrint(), pdfFilename);
 
 			return result;

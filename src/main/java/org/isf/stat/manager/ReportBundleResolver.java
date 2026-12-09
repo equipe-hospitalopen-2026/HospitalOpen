@@ -85,8 +85,17 @@ class ReportBundleResolver {
 		}
 	}
 
+	static String compileJasperFilename(String folderName, String jasperFileName) {
+		StringBuilder sbFilename = new StringBuilder();
+		sbFilename.append(folderName);
+		sbFilename.append(File.separator);
+		sbFilename.append(jasperFileName);
+		sbFilename.append(".jasper");
+		return sbFilename.toString();
+	}
+
 	private void addSubReportsBundleParameters(String jasperFileFolder, String jasperFileName, Map<String, Object> parameters) throws JRException {
-		File jasperFile = new File(JasperReportsManager.compileJasperFilename(jasperFileFolder, jasperFileName));
+		File jasperFile = new File(compileJasperFilename(jasperFileFolder, jasperFileName));
 		final JasperReport jasperReport = (JasperReport) JRLoader.loadObject(jasperFile);
 		JRBand[] bands = jasperReport.getAllBands(); // Get all bands
 		for (JRBand band : bands) {
